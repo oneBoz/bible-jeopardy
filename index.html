@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bible Trivia 圣经大挑战</title>
+<meta name="claude:search" content="A bilingual English and Chinese Bible quiz game board for children, in the style of a classic answer-and-question TV quiz show. The host clicks door-like tiles on a five-by-five board of Christmas and Bible categories, reveals questions and answers, runs a countdown timer and awards points to teams. Includes a double-points tile, a final betting round and a scoreboard, in deep green, gold and red Christmas colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive, loud enough for a room of 7–12 year olds; big and simple.
+   IDEA: an Advent calendar — every question is a little door you open.
+   PICTURE: the 5×5 board of green doors with gold numbers fills the screen.
+   COLOUR and TYPE: midnight-blue starry ground, royal-blue doors, gold numbers, cranberry headers, snow-white text; Fredoka + Nunito, Noto Sans SC for Chinese.
+   LAYOUT: slim title bar, board, scoreboard strip; questions open in a full-screen card. */
+:root{color-scheme:dark;--bg:#15306b;--bg2:#0b1d48;--door:#2b56b3;--door2:#1d4090;--gold:#f4c64f;--red:#c93338;--ink:#fbf7ee;--mute:#b4c3e3;--line:rgba(244,198,79,.35)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.45 Nunito,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.14) 0 1.5px,transparent 2px) 0 0/90px 90px,
+  radial-gradient(circle at 70% 60%,rgba(255,255,255,.09) 0 1px,transparent 1.5px) 0 0/60px 60px,
+  radial-gradient(ellipse at 50% -10%,#2c55a8,var(--bg) 55%,var(--bg2))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.zh{font-family:"Noto Sans SC",Nunito,sans-serif}
+body[data-lang=en] .zh,body[data-lang=zh] .en{display:none!important}
+.wrap{max-width:1500px;margin:0 auto;padding:14px max(2vw,12px) 24px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:14px}
+h1{font:700 clamp(26px,3.2vw,44px)/1.05 Fredoka,"Noto Sans SC",sans-serif;margin:0;flex:1 1 auto;color:var(--gold)}
+h1 .zh{margin-left:.4em;color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 14px;font-weight:800}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.gold{background:var(--gold);color:#3a2a00;border-color:var(--gold)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.seg{display:flex;border:1px solid rgba(255,255,255,.18);border-radius:12px;overflow:hidden}
+.seg button{background:transparent;padding:8px 12px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--gold);color:#3a2a00}
+.ready{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(244,198,79,.35)}}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.9vw,12px)}
+.cat{background:var(--red);border-radius:12px;padding:10px 8px;text-align:center;font:700 clamp(14px,1.6vw,24px)/1.15 Fredoka,"Noto Sans SC",sans-serif;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:clamp(60px,10vh,104px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.cat .zh{font-size:.88em;opacity:.92}
+.tile{position:relative;height:clamp(64px,11.5vh,128px);border-radius:12px;background:linear-gradient(160deg,var(--door),var(--door2));
+  box-shadow:inset 0 0 0 3px var(--line),inset 0 0 0 9px rgba(0,0,0,.12),0 6px 0 rgba(0,0,0,.25);
+  font:700 clamp(26px,4vw,58px)/1 Fredoka,sans-serif;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.3);transition:transform .15s}
+.tile::after{content:"";position:absolute;right:12%;top:50%;width:clamp(6px,.7vw,10px);aspect-ratio:1;border-radius:50%;background:var(--gold);opacity:.8}
+.tile:hover:not(:disabled){transform:translateY(-3px)}
+.tile:disabled{cursor:default;background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 2px rgba(244,198,79,.15);color:transparent;text-shadow:none}
+.tile:disabled::after{right:auto;left:50%;top:50%;width:clamp(22px,2.6vw,36px);transform:translate(-50%,-50%);border-radius:0;opacity:.28;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
+.team{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.team input{width:100%;background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.25);color:var(--ink);font:700 17px Nunito,"Noto Sans SC",sans-serif;padding:4px 0}
+.score{font:700 clamp(32px,3.6vw,50px)/1 Fredoka,sans-serif;color:var(--gold)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.adj{display:flex;gap:6px;margin-left:auto}
+.adj button{width:48px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:800;font-size:15px}
+.rm{background:none;color:var(--mute);font-size:14px;min-height:32px;padding:0;text-decoration:underline}
+.add{border:2px dashed rgba(255,255,255,.22);background:none;border-radius:16px;color:var(--mute);font-weight:800;min-height:110px}
+.note{color:var(--mute);font-size:13px;margin-top:16px}
+#ov{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:max(3vw,14px);background:radial-gradient(ellipse at 50% 0,#2c55a8,var(--bg2) 70%)}
+#ov.on{display:grid}
+.card{width:min(1200px,100%);max-height:100%;overflow:auto;text-align:center;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.meta{font:700 clamp(18px,2.2vw,30px) Fredoka,"Noto Sans SC",sans-serif;color:var(--gold);margin-bottom:2vh}
+.meta .zh{margin-left:.5em}
+.q{font:700 clamp(28px,4.3vw,64px)/1.2 Fredoka,"Noto Sans SC",sans-serif;text-wrap:balance}
+.q .zh{display:block;margin-top:.45em;font-size:.86em;color:#dde6ff}
+.ans{margin-top:3vh;padding:2vh 2vw;border-radius:18px;background:var(--gold);color:#2e2200;font:700 clamp(26px,3.6vw,54px)/1.2 Fredoka,"Noto Sans SC",sans-serif}
+.ans .zh{margin-left:.5em}
+.pic{display:block;margin:2.5vh auto 0;max-width:min(100%,900px);max-height:34vh;width:auto;height:auto;object-fit:contain;border-radius:14px;border:4px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(0,0,0,.35);background:#fff}
+.has-ch .pic{max-height:26vh}
+.ans .pic{margin-top:2vh;border-color:#2e2200}
+.miss{display:inline-block;margin-top:2vh;padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font:600 15px Nunito,sans-serif}
+.ref{display:block;margin-top:.5em;font:600 clamp(16px,1.6vw,24px)/1.3 Nunito,"Noto Sans SC",sans-serif;opacity:.8}
+.ref .zh{margin-left:.6em}
+.trick{display:inline-block;margin-bottom:1.5vh;padding:6px 16px;border-radius:99px;background:var(--red);color:#fff;font:700 clamp(18px,2vw,28px) Fredoka,"Noto Sans SC",sans-serif;transform:rotate(-2deg)}
+.trick .zh{margin-left:.5em}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:3vh auto 0;max-width:1000px;text-align:left}
+.ch{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 16px;font:600 clamp(20px,2.4vw,34px)/1.2 Fredoka,"Noto Sans SC",sans-serif}
+.ch .zh{display:block;font-size:.85em;color:#dde6ff}
+.ch .k{flex:none;width:1.7em;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--red);font-weight:700}
+.choices.shown .ch{opacity:.35}
+.choices.shown .ch.right{opacity:1;background:var(--gold);border-color:var(--gold);color:#2e2200}
+.choices.shown .ch.right .zh{color:#2e2200}
+.big{font:700 clamp(44px,8vw,120px)/1 Fredoka,"Noto Sans SC",sans-serif;color:var(--gold);text-shadow:0 6px 0 rgba(0,0,0,.3)}
+.sub{font-size:clamp(18px,2vw,26px);max-width:52ch;margin:2vh auto}
+.sub .zh{display:block}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:3vh}
+.row .btn{font-size:clamp(16px,1.6vw,21px);padding:10px 20px}
+.timer{margin:3vh auto 0;width:min(560px,90%);display:flex;align-items:center;gap:14px}
+.bar{flex:1;height:14px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--gold);transition:width .1s linear}
+.secs{font:700 32px Fredoka,sans-serif;width:2.6em}
+.up .bar i{background:var(--red)}
+.ftable{display:grid;gap:10px;margin:3vh auto 0;max-width:900px}
+.frow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 14px;text-align:left}
+.frow b{font-size:20px}
+.frow .seg button{font-size:16px}
+.mark[aria-pressed=true].ok{background:#3aa76d;color:#fff}
+.mark[aria-pressed=true].no{background:var(--red);color:#fff}
+@media(max-width:600px){.choices{grid-template-columns:minmax(0,1fr)}.tile::after{display:none}.cat{padding:6px 3px}.team{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-lang="both">
+<div class="wrap">
+  <header>
+    <h1 id="ttl"><span class="en">Bible Trivia</span><span class="zh">圣经 trivia</span></h1>
+    <div class="tools">
+      <div class="seg" id="lang" role="group" aria-label="Language">
+        <button data-l="both">EN + 中文</button><button data-l="en">EN</button><button data-l="zh">中文</button>
+      </div>
+      <button class="btn" id="undo"><span class="en">Undo</span><span class="zh">撤销</span></button>
+      <button class="btn gold" id="final"><span class="en">Final round</span><span class="zh">最后一题</span></button>
+      <button class="btn" id="reset"><span class="en">New game</span><span class="zh">重新开始</span></button>
+      <button class="btn" id="fs"><span class="en">Full screen</span><span class="zh">全屏</span></button>
+    </div>
+  </header>
+  <main class="board" id="board" aria-label="Game board"></main>
+  <section class="teams" id="teams" aria-label="Scores"></section>
+  <p class="note"><span class="en">Click a door to open a question. Tap a team name to rename it. Chinese names follow the Chinese Union Version (和合本).</span><span class="zh">点击门打开题目，点击队名可以修改。</span></p>
+</div>
+<div id="ov" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+
+<script src="questions.js"></script>
+<script>
+{
+const G=window.GAME;
+if(!G||!Array.isArray(G.categories)||!G.categories.length){
+  document.querySelector("#board").innerHTML=`<p class="err" style="grid-column:1/-1;font-size:22px;background:var(--red);padding:20px;border-radius:14px">questions.js has a mistake or is missing. Check for a missing quote " or comma , near the line you last changed, then refresh.<br>questions.js 文件有错误或找不到。请检查最后修改的地方是否少了引号 " 或逗号 , 然后刷新页面。</p>`;
+  throw new Error("GAME data missing");
+}
+const LET="ABCDEF";
+const toQ=q=>{
+  const ch=Array.isArray(q.choices)?q.choices.slice(0,6).map(x=>Array.isArray(x)?[String(x[0]??""),String(x[1]??x[0]??"")]:[String(x),String(x)]):null;
+  const k=ch?LET.indexOf(String(q.correct||"").trim().toUpperCase()):-1;
+  let ae=q.a_en||"",az=q.a_zh||q.a_en||"";
+  if(ch&&ch[k]&&!q.a_en&&!q.a_zh){ae=LET[k]+". "+ch[k][0];az=ch[k][1]}
+  const ref=(q.ref_en||q.ref_zh)?[q.ref_en||q.ref_zh,q.ref_zh||q.ref_en]:null;
+  return [q.q_en||"",q.q_zh||q.q_en||"",ae,az,ch,k,ref,!!q.trick,String(q.image||"").trim(),String(q.answer_image||"").trim()];
+};
+const CATS=G.categories.map(c=>({en:c.en||"",zh:c.zh||c.en||"",qs:(c.questions||[]).map(toQ)}));
+const ROWS=Math.max(...CATS.map(c=>c.qs.length));
+const TOTAL=CATS.reduce((n,c)=>n+c.qs.length,0);
+const STEP=+G.pointsPerRow||100,QS=+G.questionSeconds||10,FSEC=+G.finalSeconds||30;
+const DD=G.dailyDouble?(G.dailyDouble.category-1)+"-"+(G.dailyDouble.question-1):"";
+const f=G.final||{};
+const FINAL=(f.q_en||f.q_zh)?{cat:[f.category_en||"",f.category_zh||f.category_en||""],q:[f.q_en||"",f.q_zh||f.q_en||""],a:[f.a_en||"",f.a_zh||f.a_en||""],ref:(f.ref_en||f.ref_zh)?[f.ref_en||f.ref_zh,f.ref_zh||f.ref_en]:null,img:String(f.image||"").trim(),aimg:String(f.answer_image||"").trim()}:null;
+let SIG=0;for(const ch of JSON.stringify(CATS.map(c=>[c.en,c.qs.map(q=>q.slice(0,6))])))SIG=(SIG*31+ch.charCodeAt(0))|0; /* pictures, refs and labels don't reset the board */
+const T0=G.title||{};
+const KEY="bible-jeopardy-2026-12-v2";
+const NAMES=["P1","P2","P3","P4","P5","P6"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bi=(en,zh)=>`<span class="en">${esc(en)}</span><span class="zh">${esc(zh)}</span>`;
+const picHTML=src=>src?`<img class="pic" src="${esc(src)}" alt="" data-src="${esc(src)}">`:"";
+const refHTML=r=>r?`<span class="ref">${bi(r[0],r[1])}</span>`:"";
+const fresh=()=>({teams:NAMES.map(name=>({name,score:0})),used:[],lang:"both",sig:SIG});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.teams))S=fresh();
+if(S.sig!==SIG){S.used=[];S.sig=SIG} /* questions were edited: close all doors */
+const hist=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();$("#undo").disabled=false};
+
+function renderBoard(){
+  let h=CATS.map(c=>`<div class="cat" role="columnheader">${bi(c.en,c.zh)}</div>`).join("");
+  for(let r=0;r<ROWS;r++)for(let c=0;c<CATS.length;c++){
+    const id=c+"-"+r,u=S.used.includes(id),v=(r+1)*STEP;
+    h+=CATS[c].qs[r]?`<button class="tile" data-id="${id}" ${u?"disabled":""} aria-label="${esc(CATS[c].en)} ${v}${u?" (done)":""}">${v}</button>`:`<div></div>`;
+  }
+  const b=$("#board");b.style.gridTemplateColumns=`repeat(${CATS.length},minmax(0,1fr))`;b.innerHTML=h;
+  $("#final").classList.toggle("ready",S.used.length>=TOTAL);
+}
+function renderTeams(){
+  $("#teams").innerHTML=S.teams.map((t,i)=>`<div class="team">
+    <input data-i="${i}" value="${esc(t.name)}" aria-label="Team name">
+    <div class="score">${t.score}</div>
+    <div class="foot">${S.teams.length>2?`<button class="rm" data-rm="${i}">${bi("Remove team","删除这队")}</button>`:""}<div class="adj"><button data-adj="${i}" data-v="-100" aria-label="Minus 100">−100</button><button data-adj="${i}" data-v="100" aria-label="Plus 100">+100</button></div></div>
+  </div>`).join("")+(S.teams.length<6?`<button class="add" id="addT">${bi("+ Add team","+ 添加队伍")}</button>`:"");
+}
+function renderLang(){
+  document.body.dataset.lang=S.lang;
+  for(const b of document.querySelectorAll("#lang button"))b.setAttribute("aria-pressed",b.dataset.l===S.lang);
+}
+const all=()=>{renderBoard();renderTeams();renderLang();save()};
+
+/* timer */
+let tick=null,actx=null;
+function beep(){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.8);o.start();o.stop(actx.currentTime+.8)}catch(e){}}
+function stopTimer(){clearInterval(tick);tick=null}
+function startTimer(sec){
+  stopTimer();try{actx=actx||new AudioContext()}catch(e){}
+  const end=Date.now()+sec*1000,box=$("#tm");if(!box)return;box.classList.remove("up");
+  const upd=()=>{const left=Math.max(0,end-Date.now());const b=$("#tm .bar i"),n=$("#tm .secs");if(!b){stopTimer();return}
+    b.style.width=(left/(sec*10))+"%";n.textContent=Math.ceil(left/1000);
+    if(!left){stopTimer();box.classList.add("up");n.innerHTML=bi("Time!","时间到");beep()}};
+  upd();tick=setInterval(upd,100);
+}
+const timerHTML=sec=>`<div class="timer" id="tm"><div class="bar"><i></i></div><div class="secs">${sec}</div></div>`;
+
+/* question overlay */
+let cur=null;
+const ov=$("#ov"),card=$("#card");
+function open(){ov.classList.add("on");card.focus?.()}
+function close(){stopTimer();cur=null;ov.classList.remove("on");card.innerHTML=""}
+function pts(){return (cur.r+1)*STEP*(cur.dd?2:1)}
+function showQ(){
+  const c=CATS[cur.c],[qe,qz,ae,az,ch,k,ref,trick,img,aimg]=c.qs[cur.r];
+  if(cur.stage==="dd"){
+    card.innerHTML=`<div class="big">${bi("Daily Double!","双倍题！")}</div>
+    <p class="sub">${bi(`Only the team that picked this door answers — for double points: ${pts()}!`,`只有选这扇门的队伍回答，答对得双倍分数：${pts()} 分！`)}</p>
+    <div class="row"><button class="btn gold" data-a="toq">${bi("Show the question","显示题目")}</button></div>`;
+  }else{
+    card.classList.toggle("has-ch",!!ch);
+    card.innerHTML=`<div class="meta">${bi(c.en,c.zh)} · ${pts()}</div>
+    ${trick?`<div class="trick">${bi("Trick question!","小心陷阱！")}</div>`:""}
+    <div class="q">${bi(qe,qz)}</div>
+    ${cur.stage==="a"&&aimg?"":picHTML(img)}
+    ${ch?`<div class="choices ${cur.stage==="a"?"shown":""}">${ch.map((x,i)=>`<div class="ch ${i===k?"right":""}"><span class="k">${LET[i]}</span><span>${bi(x[0],x[1])}</span></div>`).join("")}</div>`:""}
+    ${cur.stage==="a"?`<div class="ans">${bi(ae,az)}${refHTML(ref)}${picHTML(aimg)}</div>
+      <p class="sub" style="margin-bottom:0">${bi("Who got it right?","哪一队答对了？")}</p>
+      <div class="row">${S.teams.map((t,i)=>`<button class="btn gold" data-award="${i}">+${pts()} ${esc(t.name)}</button>`).join("")}
+      <button class="btn" data-a="nobody">${bi("Nobody","都没答对")}</button></div>`
+    :`${timerHTML(QS)}<div class="row"><button class="btn" data-a="timer">${bi(`Start ${QS}s timer`,`开始计时${QS}秒`)}</button>
+      <button class="btn gold" data-a="show">${bi("Show answer","显示答案")}</button></div>`}
+    <div class="row"><button class="btn" data-a="back" style="opacity:.75">${bi("Back — keep this door closed","返回（不打开这扇门）")}</button></div>`;
+  }
+  open();
+}
+function finishTile(i){
+  snap();
+  if(i!=null)S.teams[i].score+=pts();
+  S.used.push(cur.c+"-"+cur.r);close();all();
+}
+
+/* final round */
+let F=null;
+function wager(i){const t=S.teams[i],base=Math.max(t.score,200),b=F.bets[i];return b==="all"?base:b==="half"?Math.ceil(base/2/50)*50:0}
+function showFinal(){
+  const T=S.teams;let h=`<div class="meta">${bi("Final round","最后一题")} · ${bi(FINAL.cat[0],FINAL.cat[1])}</div>`;
+  if(F.stage==="bet"){
+    h+=`<div class="big" style="font-size:clamp(34px,5vw,72px)">${bi(FINAL.cat[0],FINAL.cat[1])}</div>
+    <p class="sub">${bi("Each team: how many points will you bet?","每一队：你们要下注多少分？")}</p>
+    <div class="ftable">${T.map((t,i)=>`<div class="frow"><b>${esc(t.name)} · ${t.score}</b><div class="seg">
+      ${["none","half","all"].map(k=>{const sv=F.bets[i];F.bets[i]=k;const w=wager(i);F.bets[i]=sv;
+        return `<button data-bet="${i}" data-k="${k}" aria-pressed="${F.bets[i]===k}">${k==="none"?bi("Nothing","不下注"):k==="half"?bi("Half","一半"):bi("All","全部")} · ${w}</button>`}).join("")}
+    </div></div>`).join("")}</div>
+    <div class="row"><button class="btn gold" data-f="q">${bi("Show the question","显示题目")}</button></div>`;
+  }else if(F.stage==="q"||F.stage==="a"){
+    h+=`<div class="q">${bi(FINAL.q[0],FINAL.q[1])}</div>${F.stage==="a"&&FINAL.aimg?"":picHTML(FINAL.img)}`;
+    if(F.stage==="q")h+=`${timerHTML(FSEC)}<div class="row"><button class="btn" data-f="timer">${bi(`Start ${FSEC}s timer`,`开始计时${FSEC}秒`)}</button><button class="btn gold" data-f="a">${bi("Show answer","显示答案")}</button></div>`;
+    else h+=`<div class="ans">${bi(FINAL.a[0],FINAL.a[1])}${refHTML(FINAL.ref)}${picHTML(FINAL.aimg)}</div><div class="ftable">${T.map((t,i)=>`<div class="frow"><b>${esc(t.name)} · ${bi("bet","下注")} ${wager(i)}</b><div class="seg">
+      <button class="mark ok" data-mk="${i}" data-v="1" aria-pressed="${F.right[i]===true}">${bi("Right","答对")}</button>
+      <button class="mark no" data-mk="${i}" data-v="0" aria-pressed="${F.right[i]===false}">${bi("Wrong","答错")}</button></div></div>`).join("")}</div>
+      <div class="row"><button class="btn gold" data-f="apply" ${F.right.includes(null)?"disabled style='opacity:.5'":""}>${bi("Add up the scores","计算总分")}</button></div>`;
+  }else{
+    const top=Math.max(...T.map(t=>t.score)),win=T.filter(t=>t.score===top).map(t=>esc(t.name)).join(" & ");
+    h+=`<div class="big">${bi("Great job, everyone!","大家都很棒！")}</div><p class="sub" style="font-size:clamp(24px,3vw,40px)">${bi("Winner","冠军")}: <b style="color:var(--gold)">${win}</b></p>
+    <div class="ftable">${[...T].sort((a,b)=>b.score-a.score).map(t=>`<div class="frow"><b>${esc(t.name)}</b><span class="score" style="font-size:32px">${t.score}</span></div>`).join("")}</div>
+    <div class="row"><button class="btn gold" data-f="close">${bi("Back to the board","返回题板")}</button></div>`;
+  }
+  if(F.stage!=="done")h+=`<div class="row"><button class="btn" data-f="close" style="opacity:.75">${bi("Back","返回")}</button></div>`;
+  card.innerHTML=h;open();
+}
+
+/* events */
+$("#board").addEventListener("click",e=>{const t=e.target.closest(".tile");if(!t||t.disabled)return;
+  const [c,r]=t.dataset.id.split("-").map(Number);cur={c,r,dd:t.dataset.id===DD,stage:t.dataset.id===DD?"dd":"q"};showQ()});
+$("#teams").addEventListener("input",e=>{const i=e.target.dataset.i;if(i==null)return;S.teams[i].name=e.target.value;save()});
+$("#teams").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.adj!=null){snap();S.teams[b.dataset.adj].score+=+b.dataset.v;all()}
+  else if(b.dataset.rm!=null){snap();S.teams.splice(+b.dataset.rm,1);all()}
+  else if(b.id==="addT"){snap();S.teams.push({name:NAMES.find(n=>!S.teams.some(t=>t.name===n))||"P"+(S.teams.length+1),score:0});all()}});
+$("#lang").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.lang=b.dataset.l;renderLang();save()}});
+$("#undo").addEventListener("click",()=>{if(!hist.length)return;S=JSON.parse(hist.pop());$("#undo").disabled=!hist.length;all()});
+$("#final").addEventListener("click",()=>{cur=null;F={stage:"bet",bets:S.teams.map(()=>"none"),right:S.teams.map(()=>null)};showFinal()});
+$("#reset").addEventListener("click",()=>{cur=null;F=null;card.innerHTML=`<div class="big" style="font-size:clamp(34px,5vw,72px)">${bi("Start a new game?","开始新游戏？")}</div>
+  <p class="sub">${bi("All doors close and scores go back to 0. Team names stay.","所有门会关上，分数归零，队名保留。")}</p>
+  <div class="row"><button class="btn red" data-a="doreset">${bi("Yes, start over","是的，重新开始")}</button><button class="btn" data-a="back">${bi("Cancel","取消")}</button></div>`;open()});
+const fsb=$("#fs");if(!document.fullscreenEnabled)fsb.hidden=true;
+fsb.addEventListener("click",()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})}catch(e){}});
+card.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.a==="back"){close();return}
+  if(d.a==="doreset"){snap();S.used=[];S.teams.forEach(t=>t.score=0);close();all();return}
+  if(d.a==="toq"){cur.stage="q";showQ()}
+  else if(d.a==="timer")startTimer(QS);
+  else if(d.a==="show"){stopTimer();cur.stage="a";showQ()}
+  else if(d.a==="nobody")finishTile(null);
+  else if(d.award!=null)finishTile(+d.award);
+  else if(d.bet!=null){F.bets[d.bet]=d.k;showFinal()}
+  else if(d.f==="q"){F.stage="q";showFinal()}
+  else if(d.f==="timer")startTimer(FSEC);
+  else if(d.f==="a"){stopTimer();F.stage="a";showFinal()}
+  else if(d.mk!=null){F.right[d.mk]=d.v==="1";showFinal()}
+  else if(d.f==="apply"){const w=S.teams.map((t,i)=>wager(i));snap();S.teams.forEach((t,i)=>{t.score=Math.max(0,t.score+(F.right[i]?w[i]:-w[i]))});F.stage="done";save();renderTeams();showFinal()}
+  else if(d.f==="close"){F=null;close();all()}});
+card.addEventListener("error",e=>{const im=e.target;if(im.tagName!=="IMG")return;const n=document.createElement("span");n.className="miss";n.textContent="Picture not found / 找不到图片: "+im.dataset.src;im.replaceWith(n)},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ov.classList.contains("on")&&!(F&&F.stage==="done")){F=null;close()}});
+if(T0.en||T0.zh){$("#ttl").innerHTML=bi(T0.en||"",T0.zh||"");document.title=[T0.en,T0.zh].filter(Boolean).join(" ")}
+if(!FINAL)$("#final").hidden=true;
+$("#undo").disabled=true;
+all();
+}
+</script>
+</body>
+</html>
