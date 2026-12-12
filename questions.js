@@ -220,7 +220,7 @@ window.GAME = {
           choices: [
             ["The Church of Jesus Christ", "耶稣基督的教会"],
             ["Bukit Batok Presbyterian Church", "武吉巴督长老会教会"],
-            ["Bukit Batok Providence Presbyterian Church", "长老会恩泽堂武吉巴督"],
+            ["Bukit Batok Providence Presbyterian Church", "长老会恩泽堂武吉巴督聚会"],
             ["Providence Presbyterian Church Bukit Batok", "武吉巴督长老会恩泽堂"],
           ],
           correct: "C" },
