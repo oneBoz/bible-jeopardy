@@ -124,7 +124,7 @@ h1 .zh{margin-left:.4em;color:var(--ink)}
 </div>
 <div id="ov" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
 
-<script src="questions.js"></script>
+<script>/* always load the newest questions, never a cached copy */document.write('<script src="questions.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 {
 const G=window.GAME;
