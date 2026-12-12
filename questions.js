@@ -75,7 +75,6 @@ window.GAME = {
           q_zh: "有几位博士来拜耶稣？",
           image: "", answer_image: "images/three-gifts.svg",
           correct: "C",
-          a_en: "Not mentioned", a_zh: "圣经没有提到",
           choices: [
             ["3", "3"],
             ["2", "2"],
